@@ -1,6 +1,6 @@
 function plot_assigned_charge()
 %PLOT_ASSIGNED_CHARGE Charge that a unit charge assigns to the grid, P = 4.
-% The deviation S(y_alpha/h)-1 of S(y_alpha/h) = sum_l phi(l-y_alpha/h) and its
+% The deviation Q(y_alpha/h)-1 of Q(y_alpha/h) = sum_l phi(l-y_alpha/h) and its
 % derivative over one grid cell for the cubic B-spline, the tuned psi_0
 % kernel, and the kernel of si_coarsest.py for the tolerance 1e-4,
 % as computed by si_coarsest.py --charge (assigned_charge.csv).
@@ -38,9 +38,9 @@ for panel=1:2
     end
     grid on;xlim([-.5,.5]);set(gca,'FontSize',10);xlabel('$y_\alpha/h$','FontSize',11);
     if panel==1
-        ylabel('$10^4\,(S(y_\alpha/h)-1)$','FontSize',11);title('Assigned charge, $P=4$','FontWeight','normal');
+        ylabel('$10^4\,(Q(y_\alpha/h)-1)$','FontSize',11);title('Assigned charge, $P=4$','FontWeight','normal');
     else
-        ylabel('$10^3\,S''(y_\alpha/h)$','FontSize',11);title('Derivative','FontWeight','normal');
+        ylabel('$10^3\,Q''(y_\alpha/h)$','FontSize',11);title('Derivative','FontWeight','normal');
     end
 end
 key=legend(handles,labels,'NumColumns',3,'FontSize',9);

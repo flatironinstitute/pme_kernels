@@ -1,6 +1,6 @@
-"""Influence functions for the Coulomb interaction (Sections 2.5 and 4.2 of the paper).
+"""Influence functions for the Coulomb interaction (Sections 2.5 and 4.1 of the paper).
 
-On the grid of n^3 points of the periodic cubic box of side L (spacing h = L/n), the grid frequencies are
+On the grid of n^3 points of the periodic cubic box of side length L (spacing h = L/n), the grid frequencies are
 xi_k = 2 pi k/L with k in {-n/2, ..., n/2 - 1}^3, and their aliases are xi_m = xi_k + 2 pi m/h. For analytic
 differentiation (AD), the optimal influence function minimizes the mean-square pair force error:
 
@@ -19,8 +19,8 @@ def _frequencies(n):
 
 
 def optimal(kernel, split, n, L, aliases=50, source_aliases=2):
-    """The optimal influence function for AD of the SI kernel `kernel` (with .transform) and the Coulomb split `split`
-    (with .chi_transform and .rc). The sums over the aliases are truncated at |m_a| <= aliases for A_k, which
+    """The optimal influence function for AD of the SI kernel `kernel` (with .transform) and the Coulomb splitting
+    `split` (with .chi_transform and .rc). The sums over the aliases are truncated at |m_a| <= aliases for A_k, which
     factorizes over the coordinates, and at |m_a| <= source_aliases for B_k, in which S_hat decays fast."""
     k, keep = _frequencies(n)
     h = L/n

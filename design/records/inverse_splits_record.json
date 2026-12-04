@@ -1,5 +1,5 @@
 {
- "definition": "C^d split: fewest even PSWFs with R_nu^(j)(1) = 0, j <= d; w(0) = 1; bandwidth c2_bandwidth (ESP's rule chi(1) = eps, raised where the C^2 Coulomb split would exceed eps); psi_0 rows: ESP's rule",
+ "definition": "C^d splitting: fewest even PSWFs with R_nu^(j)(1) = 0, j <= d; w(0) = 1; bandwidth c2_bandwidth (ESP's rule chi(1) = eps, raised where the C^2 Coulomb splitting would exceed eps); psi_0 rows: ESP's rule",
  "truncation": "sqrt(int_{|xi|>c} |xi|^2 S_hat^2 / int_R3 |xi|^2 S_hat^2), limit of large boxes, r_c = 1",
  "jump": "|R_nu^(d+1)(1)| / (nu (nu+1) ... (nu+d)); psi_0: force jump (nu = 1) or energy jump (nu >= 2) relative",
  "rows": [

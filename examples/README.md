@@ -2,8 +2,9 @@
 
 ## `pme_coulomb.py`
 
-A particle mesh Ewald calculation of the Coulomb forces of random charges with the C² Coulomb split and the optimized
-SI kernel, checked against an accurate Ewald sum, with the B-spline of the same order on the same grid for comparison.
+A particle mesh Ewald calculation of the Coulomb forces of random charges with the C² Coulomb splitting and the
+optimized SI kernel, checked against an accurate Ewald sum, with the B-spline of the same order on the same grid for
+comparison.
 
 ```
 python examples/pme_coulomb.py --eps 1e-4 --P 5 --N 1000 --L 10
@@ -16,7 +17,7 @@ smooth part is computed by spreading, FFT, the influence function, inverse FFT, 
 kernels, four things change:
 
 1. **Local part.** Replace the real-space kernel (for example `erfc(αr)/r` in Gaussian Ewald methods) by the local
-   part `L₁(r)` of the C² split and its derivative, `C2Split(1, eps, rc).local(r)` and `.local(r, 1)`; tabulate them
+   part `L₁(r)` of the C² splitting and its derivative, `C2Split(1, eps, rc).local(r)` and `.local(r, 1)`; tabulate them
    in `r` as the code tabulates its kernel. The local part vanishes, with its first two derivatives, at `r = r_c`.
 2. **Self energy.** The interaction of a charge with its own smooth part is `S(0) = 2χ(0)/r_c`,
    `C2Split(1, eps, rc).self_potential()`; the energy subtracts `S(0) Σ q_i²/2`.

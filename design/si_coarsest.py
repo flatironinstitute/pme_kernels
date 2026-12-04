@@ -1,30 +1,31 @@
 """SI kernels that meet a tolerance on the coarsest grid.
 
-For a tolerance eps, the C^2 Coulomb split (c2_split_fewest.py) has the bandwidth c_s of c2_bandwidth: ESP's
-rule chi(1) = eps for the psi_0 split, raised where needed so that the truncation error of the split is at most eps,
-with r_c = 1. A grid of spacing h is described by the ratio sigma = (pi/h)/(c_s/r_c)
-of its Nyquist frequency to the band edge; in the variable q = h xi of ad_grids.py, the band model depends on
-the grid only through sigma. ESP's rule gives sigma >= 1, close to one in large boxes; sigma = 1 is the smallest
-ratio considered here.
+For a tolerance eps, the C^2 Coulomb splitting (c2_split_fewest.py) has the bandwidth c_s of c2_bandwidth: ESP's
+rule chi(1) = eps for the psi_0 splitting, raised where needed so that the truncation error of the splitting is at
+most eps, with r_c = 1. A grid of spacing h is described by its upsampling factor sigma = h_0/h, h_0 = pi r_c/c_s
+(s in the paper), which is also the ratio of its Nyquist frequency pi/h to the radius c_s/r_c of the band; in the
+variable q = h xi of ad_grids.py, the band model depends on the grid only through sigma. ESP's rule gives sigma >= 1,
+close to one in large boxes; sigma = 1 is the smallest upsampling factor considered here.
 
-The error E(phi; sigma) is the relative AD aliasing error of the band |xi| <= c_s/r_c in the limit of large boxes, an
-integral over the ball. For kernels whose translates conserve charge and dipole, the integrand vanishes at the bottom
-of the band, and the program evaluates it on the lattice of band() with each shell |k| = const weighted by a radial
-trapezoid rule; for every kernel, sphere() gives a spherical product rule, refined geometrically toward the bottom of
-the band for the psi_0 kernel, whose relative error there tends to one. In a box of side L, the band is the lattice
-of the box's wavenumbers, and the error of the psi_0 kernel grows with L.
+The error E(phi; sigma) is the relative aliasing error (4.1) of the AD forces on the band |xi| <= c_s/r_c in the limit
+of large boxes, an integral over the ball. For kernels whose translates conserve charge and dipole moment, the
+integrand vanishes at the bottom of the band, and the program evaluates it on the lattice of band() with each shell
+|k| = const weighted by a radial trapezoid rule; for every kernel, sphere() gives a spherical product rule, refined
+geometrically toward the bottom of the band for the psi_0 kernel, whose relative error there tends to one. In a box
+of side length L, the band is the lattice of the box's wavenumbers, and the error of the psi_0 kernel grows with L.
 
 For each order P, the kernel phi = B_2 * g of si_design.FactoredWindow (g an expansion in even PSWFs; C^2,
 phi' <= 0 on [0, P/2], |phi'''| <= max|B_P'''|) minimizes E(phi; sigma) on one grid; E*(sigma) is the minimum. The
-coarsest ratio sigma*(P, eps) is the smallest sigma >= 1 with E*(sigma) <= eps, and the kernel of order P for the
-tolerance eps is the minimizer on that grid. Since B_P = B_2 * B_{P-2} is admissible, E*(sigma) <= E(B_P; sigma) and
-sigma*(P, eps) is at most the coarsest ratio of B_P. For comparison, the program finds the coarsest ratios of B_P in the
-limit and of the psi_0 kernel with its bandwidth tuned on each grid, in the box of side BOX r_c.
-Ratios above SIGMA_MAX are reported as missing. Each kernel is checked on finer grids, with 16 more terms, with the
-spherical rule, and in boxes of side 10, 20, 40 r_c. With --checks, the program evaluates the constraints of each kernel
-between the points at which they are imposed and its errors on finer grids up to SIGMA_MAX; with --tables degree parts,
-the change of the errors when each kernel is replaced by its twice continuously differentiable HermiteTable. NumPy
-only. Run with OPENBLAS_NUM_THREADS=1.
+upsampling factor sigma*(P, eps) of the coarsest grid is the smallest sigma >= 1 with E*(sigma) <= eps, and the
+kernel of order P for the tolerance eps is the minimizer on that grid. Since B_P = B_2 * B_{P-2} is admissible,
+E*(sigma) <= E(B_P; sigma) and sigma*(P, eps) is at most that of B_P. For comparison, the program finds sigma* of B_P
+in the limit and of the psi_0 kernel with its bandwidth tuned on each grid, in the box of side length BOX r_c.
+Upsampling factors above SIGMA_MAX are reported as missing. Each kernel is checked on finer grids, with 16 more
+terms, with the spherical rule, and in boxes of side length 10, 20, 40 r_c. With --checks, the program evaluates the
+constraints of each kernel between the points at which they are imposed and its errors on finer grids up to
+SIGMA_MAX; with --tables degree parts, the change of the errors when each kernel is replaced by its twice
+continuously differentiable HermiteTable; with --curves, --frontier, and --charge, the data of Figures 5.2 and 2.1.
+NumPy only. Run with OPENBLAS_NUM_THREADS=1.
 """
 import json
 import sys
@@ -49,7 +50,7 @@ ORDERS = (4, 5, 6, 7, 8, 9, 10)
 SIGMA_MIN, SIGMA_MAX, STEP = 1., 4., 1.1
 # Runs with fewer terms seed the search; the kernel of the search is checked against a longer expansion.
 WARMUP, COUNT, LONGER = (24, 32, 48), 64, 80
-# Every coarsest ratio is bracketed to this relative width, and the upper end of the bracket is reported.
+# Every upsampling factor sigma* is bracketed to this relative width, and the upper end of the bracket is reported.
 RESOLUTION = 1e-3
 BOX = 10.
 
@@ -67,8 +68,8 @@ def bandwidth(eps):
 
 @lru_cache(maxsize=None)
 def c2_bandwidth(eps):
-    """The bandwidth of the C^2 Coulomb split for the tolerance eps: ESP's bandwidth, raised where needed so that the
-    relative truncation error of the split in the limit of large boxes (inverse_splits.truncation) is at most
+    """The bandwidth of the C^2 Coulomb splitting for the tolerance eps: ESP's bandwidth, raised where needed so that
+    the relative truncation error of the splitting in the limit of large boxes (inverse_splits.truncation) is at most
     eps, which happens for eps >= 1e-3."""
     import inverse_splits as powers
 
@@ -88,7 +89,8 @@ def c2_bandwidth(eps):
 
 
 def chi_transform(c):
-    """The transform chi_hat(omega) of the profile of the C^2 split with bandwidth c, normalized by chi_hat(0) = 1."""
+    """The transform chi_hat(omega) of the profile of the C^2 splitting with bandwidth c, normalized by
+    chi_hat(0) = 1."""
     _, profile, _, _ = splits.fewest(c, 1)
     t, w = leggauss(400)
     values = legval(t, profile)/(2*profile[0])
@@ -97,15 +99,17 @@ def chi_transform(c):
 
 
 def band(eps, R=80., L=None):
-    """The band of the C^2 split of eps on the lattice whose wavenumbers 2 pi k/L reach the band edge c_s/r_c at |k| = R.
+    """The band of the C^2 splitting of eps on the lattice whose wavenumbers 2 pi k/L reach the radius c_s/r_c of the
+    band at |k| = R.
 
-    With L given, this is the band of the box of side L, R = c_s L/(2 pi r_c), and each mode is weighted by its
+    With L given, this is the band of the box of side length L, R = c_s L/(2 pi r_c), and each mode is weighted by its
     mean-square force, proportional to chi_hat(r_c |xi|)^2/|xi|^2. Otherwise it is a quadrature for the limit of large
     boxes: the modes of each shell |k| = const share the weight that a radial trapezoid rule on the shell radii gives
     the shell in the integral of chi_hat^2 over the radius, normalized by the exact integral. The rule takes the
-    integrand to vanish at the bottom of the band, as it does for kernels whose translates conserve charge and dipole.
-    In the variable q = h xi, the band is the lattice (pi/(R sigma)) k, |k| <= R. Returns c_s, the coordinates q on
-    the grid sigma = 1, and the classes of modes under permutations and sign changes (sorted triples) with weights."""
+    integrand to vanish at the bottom of the band, as it does for kernels whose translates conserve charge and dipole
+    moment. In the variable q = h xi, the band is the lattice (pi/(R sigma)) k, |k| <= R. Returns c_s, the
+    coordinates q on the grid sigma = 1, and the classes of modes under permutations and sign changes (sorted triples)
+    with weights."""
     c = c2_bandwidth(eps)
     if L is not None:
         R = c*L/(2*np.pi*ref.rc)
@@ -146,8 +150,9 @@ def sphere(eps, depth=12, uniform=16, nr=10, na=16, floor=0.):
     the points k/uniform, the first refined geometrically down to 2^-depth/uniform, and in cos(theta) and phi on the
     octant, by symmetry. Returns c_s, the coordinates q on the grid sigma = 1 (three per node), and the nodes with
     their weights. The psi_0 kernel needs depth = 40, since its relative error tends to one at the bottom of the band;
-    for kernels whose translates conserve charge and dipole, the integrand is O(rho^2) there. With floor > 0, the rule
-    covers only the radii floor <= |xi|/(c_s/r_c) <= 1, as the modes of a box of side 2 pi r_c/(c_s floor) do."""
+    for kernels whose translates conserve charge and dipole moment, the integrand is O(rho^2) there. With floor > 0,
+    the rule covers only the radii floor <= |xi|/(c_s/r_c) <= 1, as the modes of a box of side length
+    2 pi r_c/(c_s floor) do."""
     c = c2_bandwidth(eps)
     chi = chi_transform(c)
     breaks = np.array(sorted({floor} | {x for x in [2.**-j/uniform for j in range(1, depth+1)] if x > floor}
@@ -288,7 +293,7 @@ def task(item):
     spline = kernel_parts(P, 'spline')
     # The bandwidth of the PSWF basis of g: that of the psi_0 kernel tuned on the coarsest grid in the box.
     cw = tune(P, SIGMA_MIN, box)[0]
-    # The minimum E*(sigma) on a geometric sequence of ratios, warm-started from the previous ratio.
+    # The minimum E*(sigma) on a geometric sequence of upsampling factors, each warm-started from the previous one.
     warm = None
     for N in WARMUP:
         warm = design(P, SIGMA_MIN, data, cw, N, warm)[1]
@@ -308,7 +313,7 @@ def task(item):
     elif len(samples) == 1:
         result.update(sigma=SIGMA_MIN, error=samples[0]['error'], coefficients=samples[0]['coefficients'])
     else:
-        # Bisection in log sigma between the last two ratios, warm-started from the nearer kernel.
+        # Bisection in log sigma between the last two upsampling factors, warm-started from the nearer kernel.
         lo, hi = samples[-2], samples[-1]
         while hi['sigma'] > (1+RESOLUTION)*lo['sigma']:
             mid = float(np.sqrt(lo['sigma']*hi['sigma']))
@@ -316,7 +321,7 @@ def task(item):
             point = dict(sigma=mid, error=value, coefficients=a.tolist())
             lo, hi = (lo, point) if value <= eps else (point, hi)
         result.update(sigma=hi['sigma'], error=hi['error'], coefficients=hi['coefficients'])
-    # The coarsest ratios of B_P in the limit and of the psi_0 kernel tuned on each grid in the box of side BOX.
+    # sigma* of B_P in the limit and of the psi_0 kernel tuned on each grid in the box of side length BOX.
     result['spline_sigma'] = coarsest_ratio(lambda s: evaluate(P, s, data, spline), eps)
     result['prolate_sigma'] = coarsest_ratio(lambda s: tune(P, s, box)[1], eps)
     if result['sigma'] is not None:
@@ -328,7 +333,7 @@ def task(item):
         result.update(final_error=result['error'], legendre_coefficients=g.tolist(),
                       longer=dict(count=LONGER, error=longer, change=longer/result['error']-1))
         result['finer'] = {f'{x:g}': evaluate(P, sigma*x, data, parts) for x in (1.25, 1.5, 2., 3.)}
-        # The quadratures of the limit, and boxes of side 10, 20 and 40 r_c.
+        # The quadratures of the limit, and boxes of side length 10, 20 and 40 r_c.
         accurate = sphere(eps)
         result['dense_160'] = evaluate(P, sigma, band(eps, 160.), parts)
         result['sphere'] = evaluate(P, sigma, accurate, parts)
@@ -374,7 +379,7 @@ def main(workers, tolerances, orders):
 
 def curve_task(item):
     """Errors on one grid s: the kernel of (P, eps) and B_P in the limit of large boxes, and the psi_0 kernel with its
-    bandwidth tuned on the grid, in the box of side BOX r_c."""
+    bandwidth tuned on the grid, in the box of side length BOX r_c."""
     eps, P, result, sigmas = item
     data, box = band(eps), band(eps, L=BOX)
     parts, spline = kernel_parts(P, 'design', g=result['legendre_coefficients']), kernel_parts(P, 'spline')
@@ -405,9 +410,40 @@ def curves(workers, selection):
         writer.writeheader(); writer.writerows(rows)
 
 
+def frontier_task(item):
+    """E*(s), the smallest error of an admissible kernel of order P on each grid s of the curves, with the C^2 Coulomb
+    splitting of eps: the minimizer of design() on every grid, warm-started along s, upward and downward, from the
+    kernel of the record on its coarsest grid."""
+    eps, P, result, sigmas = item
+    data = band(eps)
+    sigmas = np.asarray(sigmas)
+    best = {}
+    for sequence in (sigmas[sigmas >= result['sigma']], sigmas[sigmas < result['sigma']][::-1]):
+        warm = np.array(result['coefficients'])
+        for sigma in sequence:
+            value, warm, _ = design(P, float(sigma), data, result['cw'], COUNT, warm)
+            best[float(sigma)] = value
+            print(dict(tolerance=eps, P=P, s=float(sigma), best=value), flush=True)
+    return [dict(tolerance=eps, P=P, s=s, best=best[s]) for s in sorted(best)]
+
+
+def frontier(workers, selection):
+    """The curves of E*(s) on the grids of curves(), for the cases of Figure 5.2."""
+    record = json.loads((DEST/(STEM+'_record.json')).read_text())
+    sigmas = np.exp(np.linspace(np.log(SIGMA_MIN), np.log(SIGMA_MAX), 29))
+    items = [(r['tolerance'], r['P'], r, sigmas.tolist()) for r in record['results']
+             if (r['tolerance'], r['P']) in selection and r['sigma'] is not None]
+    with Pool(workers) as pool:
+        rows = [x for out in pool.map(frontier_task, items, chunksize=1) for x in out]
+    import csv
+    with (DEST/(STEM+'_frontier.csv')).open('w') as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator='\n')
+        writer.writeheader(); writer.writerows(rows)
+
+
 def boxes(cases=((1e-4, 4), (1e-4, 6), (1e-6, 6))):
     """On the coarsest grid of the kernel of (P, eps): its error, that of B_P, and that of the psi_0 kernel with its
-    bandwidth tuned for each box, in boxes of side 10, 20, 40, 80 r_c and in the limit of large boxes."""
+    bandwidth tuned for each box, in boxes of side length 10, 20, 40, 80 r_c and in the limit of large boxes."""
     record = {(r['tolerance'], r['P']): r for r in json.loads((DEST/(STEM+'_record.json')).read_text())['results']}
     rows = []
     for eps, P in cases:
@@ -430,7 +466,7 @@ def boxes(cases=((1e-4, 4), (1e-4, 6), (1e-6, 6))):
 
 def growth(cases=((1e-4, 4), (1e-4, 6), (1e-6, 6)), sides=(10., 1e2, 1e3, 1e4, 1e5, 1e6, 1e8)):
     """The error of the psi_0 kernel against the side L of the box, on the coarsest grid of the kernel of (P, eps),
-    with the bandwidth tuned in the box of side BOX r_c: the spherical rule restricted to |xi| >= 2 pi/L, which
+    with the bandwidth tuned in the box of side length BOX r_c: the spherical rule restricted to |xi| >= 2 pi/L, which
     approximates the modes of the box for large L, and the limit of large boxes."""
     record = {(r['tolerance'], r['P']): r for r in json.loads((DEST/(STEM+'_record.json')).read_text())['results']}
     rows = []
@@ -450,10 +486,10 @@ def growth(cases=((1e-4, 4), (1e-4, 6), (1e-6, 6)), sides=(10., 1e2, 1e3, 1e4, 1
 
 
 def assigned_charge(eps=1e-4, P=4, n=2000):
-    """The deviation S(theta)-1 of the charge S(theta) = sum_l phi(l-theta) that a unit charge assigns to a
+    """The deviation Q(t)-1 of the charge Q(t) = sum_l phi(l-t), t = y_alpha/h, that a unit charge assigns to a
     one-dimensional grid, and its derivative, over one cell at the midpoints of n subintervals: B_P, the psi_0 kernel
-    with the bandwidth of the record (tuned on the coarsest grid in the box of side BOX r_c), and the kernel of
-    (P, eps)."""
+    with the bandwidth of the record (tuned on the coarsest grid in the box of side length BOX r_c), and the kernel of
+    (P, eps). In assigned_charge.csv, the column theta is t, and the columns *_S and *_dS are Q(t)-1 and Q'(t)."""
     import csv
     r = {(x['tolerance'], x['P']): x for x in json.loads((DEST/(STEM+'_record.json')).read_text())['results']}[eps, P]
     theta = (np.arange(n)+.5)/n-.5
@@ -481,7 +517,7 @@ class HermiteTable:
     Chebyshev extrema of degree degree - 4). Adjacent parts share their end values, so the table is C^2 on the line
     and vanishes with two derivatives at +-P/2. Every grid interval is divided and interpolated in the same way, so
     the sums over the stencil of the table and of t times the table are the interpolants of those of phi: the integer
-    translates of the table conserve charge and dipole up to rounding errors."""
+    translates of the table conserve charge and dipole moment up to rounding errors."""
 
     def __init__(self, P, g, degree=5, parts=64):
         from numpy.polynomial import chebyshev as cheb
@@ -633,6 +669,9 @@ if __name__ == '__main__':
         sys.exit()
     if '--curves' in sys.argv:
         curves(15, [(1e-4, P) for P in (4, 5, 6)]+[(1e-8, P) for P in (7, 8, 10)])
+        sys.exit()
+    if '--frontier' in sys.argv:
+        frontier(6, [(1e-4, P) for P in (4, 5, 6)]+[(1e-8, P) for P in (7, 8, 10)])
         sys.exit()
     workers = int(sys.argv[sys.argv.index('--workers')+1]) if '--workers' in sys.argv else 12
     tolerances = tuple(float(x) for x in sys.argv[sys.argv.index('--tolerances')+1].split(',')) \

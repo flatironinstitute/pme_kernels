@@ -9,7 +9,7 @@ restores one, because the C^2 kernels with the bound form a compact set in
 C^2. With M = max|B_P'''|, the kernel B_P is admissible.
 
 For P = 4, 5, 6 and the grids s = 1, 2 of ad_grids.py (the psi_0
-split with c_s = 12.024 and n0 = 40), the program minimizes the error over
+splitting with c_s = 12.024 and n0 = 40), the program minimizes the error over
 N = 16, 24, 32, 40, 48 even PSWFs of bandwidth c_w, for the c_w of the
 24-term C^2 kernel of ad_grids.py and for that of the tuned psi_0
 kernel:

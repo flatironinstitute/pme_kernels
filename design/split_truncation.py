@@ -1,4 +1,4 @@
-"""Truncation error of the psi_0 and C^2 Coulomb splits against the grid size.
+"""Truncation error of the psi_0 and C^2 Coulomb splittings against the grid size.
 
 For the retained set {k != 0 : |k_a| < n/2}, the mean-square force of the
 truncation error (Section 3.2 of the paper) is
@@ -7,11 +7,11 @@ with S_hat(xi) = 4 pi chi_hat(|xi| r_c)/|xi|^2. The lattice sum is taken over
 spheres |k|^2 <= N, with the number of lattice points on each sphere from a
 convolution of the one-dimensional counts, and the remainder beyond N is
 added from the large-|xi| form of chi_hat, 2 chi(1) sin(omega)/omega, whose
-square averages to 2 chi(1)^2/omega^2 (zero for the C^2 split, whose density
+square averages to 2 chi(1)^2/omega^2 (zero for the C^2 splitting, whose density
 vanishes at 1 with its first derivative; its remainder is negligible).
 
-The psi_0 split is that of refinement.py (c_s = 12.024, r_c = 1,
-L = 10); the C^2 split is read from coulomb_c2_ad_split.json.
+The psi_0 splitting is that of refinement.py (c_s = 12.024, r_c = 1,
+L = 10); the C^2 splitting is read from coulomb_c2_ad_split.json.
 NumPy only. Run with OPENBLAS_NUM_THREADS=1.
 """
 import json

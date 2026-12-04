@@ -1,8 +1,8 @@
-"""The C^2 splits of 1/r^nu (Section 3 of the paper).
+"""The C^2 splittings of 1/r^nu (Section 3 of the paper).
 
 With t = r/r_c, the interaction r^-nu = S_nu(r) + L_nu(r) is split into a smooth part S_nu, whose Fourier series is
 truncated on the grid, and a local part L_nu(r) = r^-nu R_nu(t) for r < r_c, zero beyond, which is summed directly over
-the pairs within the cutoff. The window function w of the C^2 split makes L_nu twice continuously differentiable at
+the pairs within the cutoff. The window function w of the C^2 splitting makes L_nu twice continuously differentiable at
 r_c: R_nu(1) = R_nu'(1) = R_nu''(1) = 0. For the Coulomb interaction (nu = 1), chi = w/int_{-1}^1 w is the splitting
 kernel, and the smooth part has the Fourier transform S_hat(k) = 4 pi chi_hat(|k| r_c)/|k|^2.
 """
@@ -20,7 +20,7 @@ def _gauss(n):
 
 
 class C2Split:
-    """The C^2 split of 1/r^nu for the tolerance eps, with the cutoff rc.
+    """The C^2 splitting of 1/r^nu for the tolerance eps, with the cutoff rc.
 
     Attributes: nu, tolerance, c_s (splitting bandwidth), rc, truncation_error, and the Legendre coefficients of the
     window function w (w(0) = 1) and of R_nu, in t = r/r_c.
@@ -29,7 +29,7 @@ class C2Split:
     def __init__(self, nu, eps, rc=1.0):
         entries = [e for e in load('splits/c2_splits.json')['splits'] if e['nu'] == nu and tolerance_key(eps)(e)]
         if not entries:
-            raise ValueError(f'no C^2 split of 1/r^{nu} for the tolerance {eps:g} in the data')
+            raise ValueError(f'no C^2 splitting of 1/r^{nu} for the tolerance {eps:g} in the data')
         e = entries[0]
         self.nu, self.tolerance, self.c_s, self.rc = nu, e['tolerance'], e['c_s'], float(rc)
         self.truncation_error = e['truncation_error']
@@ -73,10 +73,10 @@ class C2Split:
         r = np.asarray(r, dtype=float)
         return r**-self.nu-self.local(r)
 
-    # The Coulomb split (nu = 1).
+    # The Coulomb splitting (nu = 1).
 
     def chi(self, t):
-        """The splitting kernel chi = w/int_{-1}^1 w on [-1, 1] (Coulomb split only)."""
+        """The splitting kernel chi = w/int_{-1}^1 w on [-1, 1] (Coulomb splitting only)."""
         self._coulomb()
         return np.where(np.abs(t) <= 1, self.window(np.clip(t, -1, 1))/(2*self.w_integral), 0.)
 
@@ -103,4 +103,4 @@ class C2Split:
 
     def _coulomb(self):
         if self.nu != 1:
-            raise ValueError('defined for the Coulomb split (nu = 1)')
+            raise ValueError('defined for the Coulomb splitting (nu = 1)')

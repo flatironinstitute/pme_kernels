@@ -1,18 +1,19 @@
 """Data for the figures of the SI kernels: their shapes and transforms, and the AD force error of each mode.
 
 For the cases (P, eps, sigma) below, the kernels are B_P, the psi_0 kernel with its bandwidth tuned on the grid sigma
-in the box of side BOX r_c (as in si_coarsest.py), and the kernel of si_coarsest.py for (P, eps), whose
-shape does not change with the grid. A grid of spacing h has the ratio sigma = (pi/h)/(c_s/r_c) of its Nyquist
-frequency to the band edge of the C^2 Coulomb split of eps.
+in the box of side length BOX r_c (as in si_coarsest.py), and the kernel of si_coarsest.py for (P, eps), whose
+shape does not change with the grid. A grid of spacing h has the upsampling factor sigma = (pi/h)/(c_s/r_c), the
+ratio of its Nyquist frequency to the radius of the band of the C^2 Coulomb splitting of eps.
 
 The shapes are phi(t) on [0, P/2] and |phi_hat(q)| for 0 <= q = h xi <= 6 pi (si_kernels_space.csv,
-si_kernels_frequency.csv), with the jump of the psi_0 kernel and the transforms at 2 pi, 4 pi, the band edge
-pi/s, and its alias 2 pi - pi/s in si_figures.json. The error of a
+si_kernels_frequency.csv), with the jump of the psi_0 kernel, the largest difference between the new kernel and B_P
+relative to the value of B_P at 0, and the transforms at 2 pi, 4 pi, the end pi/s of the band, and its alias
+2 pi - pi/s in si_figures.json. The error of a
 mode xi of the band is the relative mean-square AD force error of finite_grids.ad_squared_error, with the
 pair-optimal influence function and all aliases; its average over the directions of xi at |xi| = rho c_s/r_c, for
 10^-3 <= rho <= 1, is eta(rho) (si_modes.csv). The error of the kernel, the square root of the average of eta
 weighted by the mean-square force chi_hat(c_s rho)^2 of the modes, is that of the tables: si_coarsest.evaluate
-in the limit of large boxes (spherical rule), and in the box of side BOX r_c (si_figures.json).
+in the limit of large boxes (spherical rule), and in the box of side length BOX r_c (si_figures.json).
 NumPy only. Run with OPENBLAS_NUM_THREADS=1.
 """
 import csv
@@ -84,11 +85,13 @@ def shapes():
             values[-1] = edge if name == 'prolate' else 0.
             space[f'{key}_{name}'] = values
             frequency[f'{key}_{name}'] = np.abs(transform(q))
-        # The transforms at the aliases 2 pi m of the longest waves and at the alias 2 pi - pi/s of the band edge.
+        # The largest difference between the new kernel and B_P, relative to the value of B_P at the center.
+        difference = np.abs(space[key+'_design']-space[key+'_spline']).max()/space[key+'_spline'][0]
+        # The transforms at the aliases 2 pi m of the longest waves and at the alias 2 pi - pi/s of the end of the band.
         points = np.array([2*np.pi, 4*np.pi, 2*np.pi-np.pi/sigma, np.pi/sigma])
         values = {name: np.abs(k[3](points)).tolist() for name, k in kernels.items()}
         info[key] = dict(P=P, tolerance=eps, sigma=sigma, c_s=r['c_s'], prolate_cw=cw,
-                         prolate_edge=float(kernels['prolate'][2]),
+                         prolate_edge=float(kernels['prolate'][2]), design_minus_spline=float(difference),
                          transform={name: dict(zip(('2pi', '4pi', 'alias_of_band_edge', 'band_edge'), v))
                                     for name, v in values.items()})
     for name, columns in (('si_kernels_space.csv', space), ('si_kernels_frequency.csv', frequency)):

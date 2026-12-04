@@ -1,9 +1,9 @@
 """Write data/ from the records of the design programs.
 
-records/inverse_splits_record.json (inverse_splits.py) gives the C^2 splits of 1/r^nu, nu = 1, ..., 6;
+records/inverse_splits_record.json (inverse_splits.py) gives the C^2 splittings of 1/r^nu, nu = 1, ..., 6;
 records/si_coarsest_record.json (si_coarsest.py) gives the optimized SI kernels. This program writes
 data/splits/c2_splits.json, data/si/si_kernels.json, and the tables data/tables/phi_P{P}_eps{eps}.txt (values and first
-two derivatives of each SI kernel at 128 equal parts of every grid interval, as in Section 4.7 of the paper).
+two derivatives of each SI kernel at 128 equal parts of every grid interval, as in Section 4.5 of the paper).
 """
 import json
 import sys
@@ -33,15 +33,17 @@ def splits():
                         pswf_coefficients=r['relative_coefficients'], legendre_coefficients=trim(r['legendre_coefficients']),
                         truncation_error=r['truncation']))
     doc = dict(
-        description='C^2 splits of 1/r^nu (Section 3.3): the window function w on [-1, 1], an expansion in the fewest '
-                    'even PSWFs psi_0^c, ..., psi_2m^c (c = c_s) that makes the local part twice continuously '
+        description='C^2 splittings of 1/r^nu (Section 3.3): the window function w on [-1, 1], an expansion in the '
+                    'fewest even PSWFs psi_0^c, ..., psi_2m^c (c = c_s) that makes the local part twice continuously '
                     'differentiable at the cutoff, normalized by w(0) = 1.',
         representation='w(t) = sum_k legendre_coefficients[k] P_k(t), |t| <= 1; pswf_coefficients are the coefficients of '
                        'psi_0^c, psi_2^c, ... relative to the first. With t = r/r_c, the local part is '
                        'L_nu(r) = r^-nu R_nu(t) for r < r_c and 0 beyond, R_1(t) = int_t^1 w / int_0^1 w, R_2 = w, '
                        'R_{nu+2} = R_nu - (t/nu) R_nu\'. For nu = 1, chi = w/int_{-1}^1 w is the splitting kernel.',
-        bandwidth='c_s from ESP\'s rule chi(1) = eps for the psi_0 split, one bandwidth for all nu',
-        truncation_error='relative truncation error (3.5) of the split on the band |xi| <= c_s/r_c, limit of large boxes',
+        bandwidth='c_s: ESP\'s rule chi(1) = eps for the psi_0 splitting, raised by 6% at 1e-2 and by 0.3% at 1e-3 so '
+                  'that the truncation error of the C^2 Coulomb splitting is at most eps; one bandwidth for all nu',
+        truncation_error='relative truncation error (3.4) of the splitting, the RMS force of the modes outside the '
+                         'band |xi| <= c_s/r_c relative to that of the smooth part, limit of large boxes',
         splits=out)
     (DATA/'splits'/'c2_splits.json').write_text(json.dumps(doc, indent=1)+'\n')
     return len(out)
@@ -56,16 +58,17 @@ def si_kernels():
                         legendre_coefficients=trim(r['legendre_coefficients']),
                         comparison=dict(B_P_s_star=r['spline_sigma'], psi0_s_star_box_10rc=r['prolate_sigma'])))
     doc = dict(
-        description='Optimized SI kernels phi_P^* (Section 4.5): for each order P and tolerance eps, the admissible '
-                    'kernel phi = B_2 * g that meets eps on the coarsest grid, h = h_0/s*, h_0 = pi r_c/c_s, in the '
-                    'relative AD aliasing error of the band |xi| <= c_s/r_c (limit of large boxes), with the C^2 Coulomb '
-                    'split and the optimal influence function.',
+        description='Optimized SI kernels phi_P^* (Sections 4.3 and 4.4): for each order P and tolerance eps, the '
+                    'admissible kernel phi = B_2 * g that meets eps on the coarsest grid, h = h_0/s*, '
+                    'h_0 = pi r_c/c_s, in the relative aliasing error (4.1) of the AD forces on the band '
+                    '|xi| <= c_s/r_c (limit of large boxes), with the C^2 Coulomb splitting and the optimal influence '
+                    'function.',
         representation='g(t) = sum_k legendre_coefficients[k] P_k(t/a) for |t| <= a = (P - 2)/2, g = 0 beyond; '
                        'phi = B_2 * g, B_2(t) = max(1 - |t|, 0); phi is supported on [-P/2, P/2], in grid units.',
-        fields='c_s: splitting bandwidth (ESP\'s rule); s_star: coarsest grid ratio; h_over_rc: largest grid spacing, '
-               'pi/(c_s s*); error: relative AD aliasing error on that grid; c_w: bandwidth of the PSWF basis of g; '
-               'comparison: coarsest ratios of B_P (large boxes) and of the psi_0 kernel (box of side 10 r_c), None if '
-               'above 4',
+        fields='c_s: splitting bandwidth, as in c2_splits.json; s_star: upsampling factor of the coarsest grid; '
+               'h_over_rc: largest grid spacing, pi/(c_s s*); error: relative aliasing error on that grid; c_w: '
+               'bandwidth of the PSWF basis of g; comparison: s_star of B_P (large boxes) and of the psi_0 kernel (box '
+               'of side length 10 r_c), None if above 4',
         kernels=out)
     (DATA/'si'/'si_kernels.json').write_text(json.dumps(doc, indent=1)+'\n')
     return len(out)

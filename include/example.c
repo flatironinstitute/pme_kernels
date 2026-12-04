@@ -1,5 +1,5 @@
 /* Example and check of pme_kernels.h: load the table of phi_5^* for the tolerance 1e-4 and print the stencil of a
- * particle, with the sums that charge and dipole conservation make one and zero.
+ * particle, with the sums that the conservation of charge and dipole moment makes one and zero.
  *
  *   cc -O2 -o example include/example.c -lm && ./example data/tables/phi_P5_eps1e-04.txt 5 0.3
  */

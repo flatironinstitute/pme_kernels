@@ -1,6 +1,6 @@
 """Coulomb forces of random charges by a particle mesh Ewald method with the new kernels, checked against Ewald.
 
-For a tolerance eps and an order P, the program takes the C^2 Coulomb split and the optimized SI kernel phi_P^*, the
+For a tolerance eps and an order P, the program takes the C^2 Coulomb splitting and the optimized SI kernel phi_P^*, the
 grid of section 4.7 of the paper (the first FFT-friendly grid with spacing at most pi r_c/(c_s s*)), and the optimal
 influence function for analytic differentiation. It reports the relative RMS force error against an accurate Ewald sum,
 and that of the B-spline of the same order on the same grid.

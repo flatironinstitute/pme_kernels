@@ -1,6 +1,6 @@
 """A minimal particle-mesh Ewald method for the Coulomb interaction with analytic differentiation (Section 2.5).
 
-The local part of the split is summed directly over the pairs within the cutoff; the smooth part is computed by the
+The local part of the splitting is summed directly over the pairs within the cutoff; the smooth part is computed by the
 five steps: spreading with the SI kernel, FFT, multiplication by the influence function, inverse FFT, and interpolation
 of the potential and of its gradient with the same kernel. Units: the Coulomb constant is one, the box is periodic and
 cubic, and the system is neutral (conducting boundary conditions). Written for clarity, not speed.
@@ -26,8 +26,8 @@ def local(x, q, L, split):
 
 def mesh(x, q, L, kernel, n, influence, split=None):
     """Energy and forces of the smooth part on the n^3 grid, with the influence function `influence` (numpy.fft
-    order). The energy subtracts the interaction of each charge with its own smooth part, sum q_i^2 S(0)/2, if the
-    split is given. Returns (energy, forces)."""
+    order). The energy subtracts the interaction of each charge with its own smooth part, sum q_i^2 S(0)/2, if
+    `split` is given. Returns (energy, forces)."""
     h = L/n
     P = kernel.P
     s = x/h
@@ -59,8 +59,8 @@ def mesh(x, q, L, kernel, n, influence, split=None):
 
 
 def coulomb(x, q, L, kernel, split, n, influence):
-    """Energy and forces of N charges q at positions x (N x 3) in the periodic cubic box of side L: the local part of
-    `split` summed directly, and the smooth part by the particle-mesh method with `kernel` and `influence`."""
+    """Energy and forces of N charges q at positions x (N x 3) in the periodic cubic box of side length L: the local
+    part of `split` summed directly, and the smooth part by the particle-mesh method with `kernel` and `influence`."""
     x, q = np.asarray(x, dtype=float), np.asarray(q, dtype=float)
     e1, f1 = local(x, q, L, split)
     e2, f2 = mesh(x, q, L, kernel, n, influence, split)

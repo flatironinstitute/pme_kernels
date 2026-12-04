@@ -1,7 +1,7 @@
-"""The C^2 Coulomb split with the fewest PSWF terms, at the bandwidths of ESP's rule.
+"""The C^2 Coulomb splitting with the fewest PSWF terms, and its truncation error on the grids of a box.
 
 The local part of 1/r is twice continuously differentiable at the cutoff if
-and only if chi(1) = chi'(1) = 0 (Proposition 3.1), and the C^2 split uses
+and only if chi(1) = chi'(1) = 0 (Proposition 3.1), and the C^2 splitting uses
 the fewest even PSWFs that admit these m = 2 conditions, psi_0^c, psi_2^c,
 psi_4^c: the conditions leave one direction, and the profile is normalized
 by int chi = 1. The coefficients are proportional to
@@ -9,23 +9,26 @@ by int chi = 1. The coefficients are proportional to
 program checks against the null vector of the conditions. Other powers:
 inverse_splits.py.
 
-For each tolerance eps = 1e-2, ..., 1e-8 and the bandwidth c of ESP's rule
-chi(1) = eps for the psi_0 split (si_coarsest.bandwidth), the program
-reports:
+For each tolerance eps = 1e-2, ..., 1e-8, the C^2 splitting has the
+bandwidth c of si_coarsest.c2_bandwidth, ESP's rule chi(1) = eps for the
+psi_0 splitting (si_coarsest.bandwidth) raised where needed so that the
+truncation error of the C^2 splitting is at most eps, and the psi_0
+splitting and ESP's grid have ESP's bandwidth c_esp. The program reports
+(records/c2_split_coulomb_record.json):
 - the PSWF coefficients relative to the first, and their largest relative
   difference from the closed form;
 - the jump at the cutoff of the third derivative of the local part of the
   pair energy, relative to the third derivative of the bare interaction,
   |chi''(1)|/3;
 - the minimum of the profile over [-1, 1], relative to its value at 0;
-- the truncation error of both splits on cubic retained sets |k_a| < n/2,
-  relative to the RMS force of the smooth part of the same split (and
-  also without this normalization), against the Nyquist frequency in units
-  of c/r_c (L = 10, r_c = 1), with
-  the ratio of the two on the grid that ESP uses (the first even n with
-  Nyquist frequency at least c/r_c, ESP's rule), the grid at which the C^2 split
-  reaches the truncation error of the psi_0 split on that grid, and the
-  grid above which it is the smaller one.
+- the truncation error of both splittings on cubic retained sets
+  |k_a| < n/2, relative to the RMS force of the smooth part of the same
+  splitting (and also without this normalization), against the Nyquist
+  frequency in units of c_esp/r_c (L = 10, r_c = 1), with the ratio of the
+  two on ESP's grid (the first even n with Nyquist frequency at least
+  c_esp/r_c), the grid at which the C^2 splitting reaches the truncation
+  error of the psi_0 splitting on ESP's grid, and the grid above which it
+  is the smaller one.
 NumPy only. Run with OPENBLAS_NUM_THREADS=1.
 """
 import json
@@ -52,7 +55,7 @@ def conditions(nu):
 
 def fewest(c, nu):
     if nu != 1:
-        raise ValueError('the splits of other powers are inverse_splits.split')
+        raise ValueError('the splittings of other powers are inverse_splits.split')
     m = conditions(nu)
     basis = design.pswf_basis(c, count=m+1, size=60)
     E = np.array([legval(1., legder(basis.T, j)) for j in range(m)])
@@ -95,7 +98,7 @@ def truncation_curve(profiles, c, n0):
     table = endpoint.transform_table(profiles, SHELLS, nq)
     weight = ref.dxi**2*np.arange(SHELLS+1)
     counts = truncation.sphere_counts(SHELLS)
-    # Beyond |k|^2 = SHELLS, every mode is omitted; the transform of a split whose density jumps at t = 1 decays
+    # Beyond |k|^2 = SHELLS, every mode is omitted; the transform of a splitting whose density jumps at t = 1 decays
     # like 2 chi(1) sin(kappa)/kappa there, and sin^2 averages to 1/2.
     chi1 = legval(1., profiles)
     R = ref.dxi*np.sqrt(SHELLS)
@@ -134,7 +137,7 @@ def main():
     t = np.linspace(-1, 1, 4001)
     out = []
     for tolerance in TOLERANCES:
-        # The psi_0 split and the grid that ESP uses have ESP's bandwidth; the C^2 split has its own (c2_bandwidth).
+        # The psi_0 splitting and ESP's grid have ESP's bandwidth; the C^2 splitting has its own (c2_bandwidth).
         c = co.bandwidth(tolerance)
         c2 = co.c2_bandwidth(tolerance)
         a, profile, basis, residual = fewest(c2, 1)
@@ -162,7 +165,7 @@ def main():
                if k not in ('coefficients', 'legendre_coefficients', 'truncation', 'relative_coefficients')},
               'rel coeff', [f'{x:.2e}' for x in item['relative_coefficients']], flush=True)
     (DEST/'c2_split_coulomb_record.json').write_text(json.dumps(dict(
-        L=ref.L, rc=ref.rc, bandwidth="psi_0 split and base grid: ESP's rule chi(1) = eps (c_esp); C^2 split: "
+        L=ref.L, rc=ref.rc, bandwidth="psi_0 splitting and base grid: ESP's rule chi(1) = eps (c_esp); C^2 splitting: "
         "c2_bandwidth (c), ESP's bandwidth raised where needed so that its truncation error is at most eps",
         splits=out), indent=2)+'\n')
 

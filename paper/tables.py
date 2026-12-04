@@ -1,7 +1,7 @@
 """Tables 5.1 and 5.2 of the paper from the record of the SI kernel study (design/records/si_coarsest_record.json).
 
-Table 5.1: the smallest order P <= 10 whose SI kernel meets the tolerance on the grid that ESP uses, s = 1, for B_P
-and phi_P^* in the limit of large boxes and the psi_0 kernel in a box of side 10 r_c; tolerances that no kernel of the
+Table 5.1: the smallest order P <= 10 whose SI kernel meets the tolerance on ESP's grid, s = 1, for B_P and phi_P^*
+in the limit of large boxes and the psi_0 kernel in a box of side length 10 r_c; tolerances that no kernel of the
 study meets on this grid are left out. Table 5.2: the largest grid spacing h/r_c = pi/(c_s s*) for P = 4, 5, 6.
 Writes paper/table_5_1.tex and paper/table_5_2.tex.
 """
@@ -18,7 +18,7 @@ def power(x):
 
 
 def spacing(c, s):
-    return '--' if s is None else f'${math.pi/(c*s):.3g}$'
+    return '--' if s is None else f'${math.pi/(c*s):#.3g}$'
 
 
 def main():

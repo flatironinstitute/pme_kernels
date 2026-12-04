@@ -1,4 +1,4 @@
-"""The C^2 splits of 1/r^nu: smoothness at the cutoff, normalization, derivatives, and the closed form of R_6."""
+"""The C^2 splittings of 1/r^nu: smoothness at the cutoff, normalization, derivatives, and the closed form of R_6."""
 import numpy as np
 
 from pme_kernels import C2Split

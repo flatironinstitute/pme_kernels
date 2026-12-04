@@ -1,9 +1,9 @@
-"""The optimized SI kernels phi_P^* (Section 4.5 of the paper).
+"""The optimized SI kernels phi_P^* (Sections 4.3 and 4.4 of the paper).
 
 The kernel of order P is phi = B_2 * g, with the linear B-spline B_2(t) = max(1 - |t|, 0) and an even, continuous
 function g supported on [-a, a], a = (P - 2)/2, stored by its Legendre coefficients in t/a. Hence phi is even, supported
 on [-P/2, P/2], twice continuously differentiable, normalized by int phi = 1, and its integer translates conserve charge
-and dipole: sum_j phi(x - j) = 1 and sum_j (j - x) phi(x - j) = 0 for every x.
+and dipole moment: sum_j phi(x - j) = 1 and sum_j (j - x) phi(x - j) = 0 for every x.
 
 Coordinates are in units of the grid spacing h: a particle at y spreads to the grid point h j the weight phi(y/h - j).
 """
@@ -23,9 +23,9 @@ def _gauss(n):
 class SIKernel:
     """The optimized SI kernel of order P for the tolerance eps.
 
-    Attributes: P, tolerance, c_s (splitting bandwidth), s_star (coarsest grid ratio), h_over_rc (largest grid
-    spacing on which the kernel meets the tolerance, h/r_c = pi/(c_s s*)), error (relative AD aliasing error of the
-    band on that grid, in the limit of large boxes), coefficients (Legendre coefficients of g in t/a).
+    Attributes: P, tolerance, c_s (splitting bandwidth), s_star (upsampling factor of the coarsest grid), h_over_rc
+    (largest grid spacing on which the kernel meets the tolerance, h/r_c = pi/(c_s s*)), error (relative aliasing
+    error of the AD forces on that grid, in the limit of large boxes), coefficients (Legendre coefficients of g in t/a).
     """
 
     def __init__(self, P, eps):

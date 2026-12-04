@@ -1,13 +1,13 @@
-"""A reference Ewald sum with the Gaussian split, accurate to about 1e-13 relative, for small test systems."""
+"""A reference Ewald sum with the Gaussian splitting, accurate to about 1e-13 relative, for small test systems."""
 import math
 
 import numpy as np
 
 
 def ewald(x, q, L, tolerance=1e-15, chunk=4096):
-    """Energy and forces of neutral charges q at positions x in the periodic cubic box of side L (Coulomb constant
-    one, conducting boundary conditions). The Gaussian width is chosen so that the real-space sum needs only the
-    minimum image; the reciprocal sum keeps the wave vectors with exp(-k^2/(4 alpha^2)) above `tolerance`."""
+    """Energy and forces of neutral charges q at positions x in the periodic cubic box of side length L (Coulomb
+    constant one, conducting boundary conditions). The Gaussian width is chosen so that the real-space sum needs only
+    the minimum image; the reciprocal sum keeps the wave vectors with exp(-k^2/(4 alpha^2)) above `tolerance`."""
     x, q = np.asarray(x, dtype=float), np.asarray(q, dtype=float)
     z = math.sqrt(-math.log(tolerance))
     alpha = 1.05*z/(L/2)

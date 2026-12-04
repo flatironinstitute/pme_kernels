@@ -1,4 +1,5 @@
-"""The optimized SI kernels: normalization, charge and dipole conservation, smoothness, sign, tables, transforms."""
+"""The optimized SI kernels: normalization, conservation of charge and dipole moment, smoothness, sign, tables,
+transforms."""
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 

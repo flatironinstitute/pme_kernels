@@ -10,12 +10,13 @@ a local part summed over nearby pairs and a smooth part computed on a grid, and 
 kernel, which transfers charges to the grid and potentials and forces back. This repository provides both, as data that
 any code can read and as a small NumPy package:
 
-- **C² splits** of `1/r^ν`, `ν = 1, …, 6` (from the Coulomb to the dispersion interaction), for the tolerances
+- **C² splittings** of `1/r^ν`, `ν = 1, …, 6` (from the Coulomb to the dispersion interaction), for the tolerances
   `10⁻²` to `10⁻⁸`. The local part and its first two derivatives vanish at the cutoff, so the energy of a pair is twice
-  continuously differentiable where the pair crosses it, which removes a source of energy drift in long molecular dynamics simulations.
+  continuously differentiable where the pair crosses it, which removes a source of energy drift in long molecular
+  dynamics simulations.
 - **Optimized SI kernels** `φ*_P` for the Coulomb interaction, orders `P = 4, …, 10`, tolerances `10⁻²` to `10⁻⁸`. Each
-  is twice continuously differentiable, conserves charge and dipole by construction (as B-splines do), and meets its
-  tolerance on the coarsest grid for its order, never finer than that of the B-spline of the same order.
+  is twice continuously differentiable, conserves charge and dipole moment by construction (as B-splines do), and
+  meets its tolerance on the coarsest grid for its order, never finer than that of the B-spline of the same order.
 
 The kernels depend only on the order and the tolerance, not on the grid or the box, so they are tabulated once. A PME
 code adopts them without changing its structure; [`examples/README.md`](examples/README.md) lists the four things that
@@ -25,19 +26,19 @@ change.
 
 ```
 data/
-  splits/c2_splits.json      C² window functions of the splits of 1/r^ν (Legendre coefficients, c_s, truncation errors)
+  splits/c2_splits.json      C² splittings of 1/r^ν: window functions (Legendre coefficients), c_s, truncation errors
   si/si_kernels.json         the optimized SI kernels (Legendre coefficients of g, c_s, s*, h/r_c, errors)
   tables/phi_P*_eps*.txt     the SI kernels and their first two derivatives at 128 parts of each grid interval
 pme_kernels/                 Python package (NumPy only)
   si.py                      SIKernel: values, derivatives, Fourier transform, stencil weights; HermiteTable; BSpline
   split.py                   C2Split: window function, local part and its derivative, smooth part, Fourier transform
   influence.py               optimal (analytic differentiation) and natural influence functions
-  params.py                  the grid for a tolerance, an order, a cutoff, and a box (Section 4.7 of the paper)
+  params.py                  the grid for a tolerance, an order, a cutoff, and a box (Section 4.5 of the paper)
   pme.py                     a minimal particle mesh Ewald method with analytic differentiation
   ewald.py                   an accurate Ewald sum for checks
 include/pme_kernels.h        header-only C evaluator of the tables (stencil weights and derivatives)
 examples/                    PME with the new kernels against Ewald; notes on using the kernels in a code
-tests/                       conservation, smoothness, tables, splits, and PME against Ewald
+tests/                       conservation, smoothness, tables, splittings, and PME against Ewald
 design/                      the programs that computed the kernels, and their records
 paper/                       Tables 5.1 and 5.2 and Figures 2.1, 5.1, and 5.2 of the paper
 ```
@@ -51,10 +52,10 @@ k = pk.SIKernel(5, 1e-4)                 # phi_5^* for the tolerance 1e-4
 k(0.3), k(0.3, 1)                        # value and derivative at t = 0.3 (grid units)
 j0, w, dw = k.stencil(0.3)               # grid points j0, ..., j0 + 4 of a particle at x = 0.3, weights, derivatives
 
-s = pk.C2Split(1, 1e-4, rc=9.0)          # C^2 Coulomb split with the cutoff 9
+s = pk.C2Split(1, 1e-4, rc=9.0)          # C^2 Coulomb splitting with the cutoff 9
 s.local(4.5), s.local(4.5, 1)            # local part and its derivative at r = 4.5
 
-par = pk.choose(1e-4, 5, rc=9.0, L=50.0) # grid for a box of side 50: par['n'] points per dimension
+par = pk.choose(1e-4, 5, rc=9.0, L=50.0) # grid for a box of side length 50: par['n'] points per dimension
 ```
 
 `python examples/pme_coulomb.py` computes the forces of random charges with the new kernels and compares them with an
@@ -66,9 +67,10 @@ data directory.
 
 ## Grids
 
-The largest grid spacing `h/r_c = π/(c_s s*)` with which `φ*_P` meets the tolerance (Table 5.2 of the paper; a dash
-means that no grid with `s ≤ 4` suffices). For a box of side `L`, a code takes the first FFT-friendly grid with at least
-`L/h` points in each dimension; the error decreases on finer grids.
+The largest grid spacing `h/r_c = π/(c_s s*)` with which `φ*_P` meets the tolerance (Table 5.2 of the paper). Here
+`s*` is the upsampling factor of the coarsest grid, the factor by which it is finer than the grid of spacing
+`π r_c/c_s`, and a dash means that no grid with `s ≤ 4` suffices. For a box of side length `L`, a code takes the first
+FFT-friendly grid with at least `L/h` points in each dimension; the error decreases on finer grids.
 
 | tolerance | c_s   | P = 4 | P = 5 | P = 6 |
 |-----------|-------|-------|-------|-------|

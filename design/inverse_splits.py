@@ -1,24 +1,24 @@
-"""C^d splits of 1/r^nu, nu = 1, ..., 6, with the fewest PSWF terms, and their truncation errors.
+"""C^d splittings of 1/r^nu, nu = 1, ..., 6, with the fewest PSWF terms, and their truncation errors.
 
-The profile w is even on [-1, 1] with w(0) = 1, and the split is that of c2_split_fewest.py (Section 3.3):
+The profile w is even on [-1, 1] with w(0) = 1, and the splitting is that of c2_split_fewest.py (Section 3.3):
 the local part t^-nu R_nu(t), with R_2 = w, R_1 = int_t^1 w / int_0^1 w and R_{nu+2} = R_nu - (t/nu) R_nu', vanishes
 for t > 1, and the smooth part s_nu = t^-nu - t^-nu R_nu is t^-nu there. The local part, and with it the smooth part,
 is d times continuously differentiable at t = 1 if and only if R_nu^(j)(1) = 0 for j = 0, ..., d (Proposition 3.1),
-d conditions for nu = 1, where R_1(1) = 0, and d + 1 for nu >= 2. The C^d split uses the fewest even PSWFs
+d conditions for nu = 1, where R_1(1) = 0, and d + 1 for nu >= 2. The C^d splitting uses the fewest even PSWFs
 psi_0^c, ..., psi_2m^c that admit the m conditions.
 
-For each nu, d = 2, 3, 4, and each tolerance eps with the bandwidth c of the C^2 Coulomb split (si_coarsest.
-c2_bandwidth: ESP's rule chi(1) = eps, raised where needed so that the C^2 Coulomb split meets eps), one for all nu,
+For each nu, d = 2, 3, 4, and each tolerance eps with the bandwidth c of the C^2 Coulomb splitting (si_coarsest.
+c2_bandwidth: ESP's rule chi(1) = eps, raised where needed so that the C^2 Coulomb splitting meets eps), one for all nu,
 the program reports:
 - the coefficients of the profile relative to the first and its minimum on [0, 1];
 - the jump at the cutoff of the derivative of order d + 1 of the local part, relative to that of t^-nu;
-- the relative force truncation error of the split in the limit of large boxes, the square root of the force energy
+- the relative force truncation error of the splitting in the limit of large boxes, the square root of the force energy
   of the smooth part outside the ball |xi| <= c/r_c relative to its total, from the three-dimensional Fourier
   transform of s_nu: 4 pi/xi [int_0^1 r s_nu(r) sin(xi r) dr + Im E_{nu-1}(-i xi)] for nu >= 2, with the generalized
   exponential integral E_n(z) = int_1^inf e^{-zt} t^-n dt, and 4 pi chi_hat(xi)/xi^2 for nu = 1; the smooth part on
   [0, 1] is computed by exact division of Legendre series, the integral by Gauss quadrature up to |xi| = 80 c, and
   the rest is bounded by integrations by parts (tail_bound);
-and, for the psi_0 split, the first discontinuous derivative of the local part at the cutoff relative to that of
+and, for the psi_0 splitting, the first discontinuous derivative of the local part at the cutoff relative to that of
 t^-nu: the force for nu = 1 and the energy itself for nu >= 2, whose smooth part then jumps and has no finite force
 truncation error. NumPy only. Run with OPENBLAS_NUM_THREADS=1.
 """
@@ -75,7 +75,8 @@ def conditions(basis, nu, d):
 
 
 def split(c, nu, d):
-    """The C^d split of 1/r^nu with the fewest even PSWFs of bandwidth c: the coefficients and the profile, w(0) = 1."""
+    """The C^d splitting of 1/r^nu with the fewest even PSWFs of bandwidth c: the coefficients and the profile,
+    w(0) = 1."""
     m = d if nu == 1 else d+1
     basis = design.pswf_basis(c, count=m+1, size=60)
     E = conditions(basis, nu, d)
@@ -153,7 +154,7 @@ def transform(profile, nu, xi):
 
 
 def tail_bound(profile, nu, d, top, integrations=8):
-    """A bound on 4 pi int_{xi > top} xi^4 S_hat(xi)^2 dxi, for the split whose local part is d times continuously
+    """A bound on 4 pi int_{xi > top} xi^4 S_hat(xi)^2 dxi, for the splitting whose local part is d times continuously
     differentiable at the cutoff, by m = integrations integrations by parts.
 
     For nu >= 2, S_hat(xi) = (4 pi/xi) int_0^inf f(r) sin(xi r) dr with f = r s_nu, which is odd and smooth on
@@ -163,7 +164,7 @@ def tail_bound(profile, nu, d, top, integrations=8):
     with [f^(j)](1) the jump of f^(j) at r = 1. For nu = 1, S_hat = 4 pi chi_hat/xi^2 with chi even on [-1, 1] and
     chi^(j)(1) = 0 for j < d, and in the same way
         |chi_hat(xi)| <= 2 (sum_{j=d}^{m-1} |chi^(j)(1)|/xi^(j+1) + int_0^1 |chi^(m)(t)| dt/xi^m).
-    The derivatives below the first nonzero jump are zero for the exact split and are not used. The integrals of
+    The derivatives below the first nonzero jump are zero for the exact splitting and are not used. The integrals of
     |f^(m)| are evaluated exactly, on [0, 1] by splitting at the roots of f^(m)."""
     if nu == 1:
         chi = np.asarray(profile, dtype=float)/(2*profile[0])
@@ -186,7 +187,7 @@ def tail_bound(profile, nu, d, top, integrations=8):
 
 
 def truncation(profile, nu, c, d, top=80.):
-    """The relative force truncation error of the split in the limit of large boxes: the square root of
+    """The relative force truncation error of the splitting in the limit of large boxes: the square root of
     int_{|xi|>c} |xi|^2 |S_hat|^2 dxi over its value on all of R^3, which is (2 pi)^3 int |grad s_nu|^2 dx.
     d is the order of continuity of the smooth part at r = 1. If the smooth part jumps (d < 0), both integrals are
     infinite and the relative error is not defined. The integral is evaluated by Gauss quadrature for
@@ -228,7 +229,7 @@ def main():
         c2 = co.c2_bandwidth(eps)
         lead = F.leading(c, 2)
         for nu in POWERS:
-            # The psi_0 split: for nu = 1 the force jumps, for nu >= 2 the local part itself, and then the relative
+            # The psi_0 splitting: for nu = 1 the force jumps, for nu >= 2 the local part itself, and then the relative
             # truncation error is not defined.
             trunc, tail = truncation(lead, nu, c, 0 if nu == 1 else -1)
             item = dict(tolerance=eps, c=c, nu=nu, d=None, psi0_jump=jump(lead, nu, 1 if nu == 1 else 0),
@@ -244,8 +245,9 @@ def main():
                 print({k: (f'{v:.3e}' if isinstance(v, float) else v) for k, v in rows[-1].items()
                        if k not in ('relative_coefficients', 'legendre_coefficients')}, flush=True)
     (DEST/(STEM+'_record.json')).write_text(json.dumps(dict(
-        definition='C^d split: fewest even PSWFs with R_nu^(j)(1) = 0, j <= d; w(0) = 1; bandwidth c2_bandwidth (ESP\'s '
-                   'rule chi(1) = eps, raised where the C^2 Coulomb split would exceed eps); psi_0 rows: ESP\'s rule',
+        definition='C^d splitting: fewest even PSWFs with R_nu^(j)(1) = 0, j <= d; w(0) = 1; bandwidth c2_bandwidth '
+                   '(ESP\'s rule chi(1) = eps, raised where the C^2 Coulomb splitting would exceed eps); psi_0 rows: '
+                   'ESP\'s rule',
         truncation='sqrt(int_{|xi|>c} |xi|^2 S_hat^2 / int_R3 |xi|^2 S_hat^2), limit of large boxes, r_c = 1',
         jump='|R_nu^(d+1)(1)| / (nu (nu+1) ... (nu+d)); psi_0: force jump (nu = 1) or energy jump (nu >= 2) relative',
         rows=rows), indent=1)+'\n')

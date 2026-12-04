@@ -297,7 +297,7 @@ def charge_metrics_from_relative(row, truth, charges):
 
 
 def mesh_setup(n, co_split):
-    """Grid modes, the split multiplier on all physical shells, and the retained set of an n^3 mesh."""
+    """Grid modes, the splitting multiplier on all physical shells, and the retained set of an n^3 mesh."""
     k = np.r_[np.arange(n//2), np.arange(-n//2, 0)]
     ii = np.meshgrid(np.arange(n), np.arange(n), np.arange(n), indexing='ij')
     index = [x.ravel() for x in ii]
@@ -441,7 +441,8 @@ def main_ad():
 
 
 def design_inputs(tolerance=1e-4):
-    """The C^2 Coulomb split of a tolerance, the designed SI kernel of each order, and the tuned psi_0 bandwidths."""
+    """The C^2 Coulomb splitting of a tolerance, the designed SI kernel of each order, and the tuned psi_0
+    bandwidths."""
     split = next(x for x in json.loads((DEST/'c2_split_fewest_record.json').read_text())['splits']
                  if x['nu'] == 1 and x['tolerance'] == tolerance)
     record = json.loads((DEST/'si_design_record.json').read_text())
@@ -458,11 +459,11 @@ def design_inputs(tolerance=1e-4):
 
 
 def main_design(grids=(40, 60, 80)):
-    """AD forces with the C^2 Coulomb split and one designed SI kernel per order for every grid.
+    """AD forces with the C^2 Coulomb splitting and one designed SI kernel per order for every grid.
 
-    As main_ad, for the configurations of complete_si_record.json, with the C^2 split of the tolerance
-    1e-4 (c2_split_fewest_record.json) in place of the psi_0 split, the kernels of si_design.py,
-    the psi_0 kernel tuned for AD on each grid for the same split, and B_P, on the grids 40^3, 60^3 and 80^3."""
+    As main_ad, for the configurations of complete_si_record.json, with the C^2 splitting of the tolerance
+    1e-4 (c2_split_fewest_record.json) in place of the psi_0 splitting, the kernels of si_design.py,
+    the psi_0 kernel tuned for AD on each grid for the same splitting, and B_P, on the grids 40^3, 60^3 and 80^3."""
     co_split, c_s, designed, tuned = design_inputs()
     samples = []
     for item in json.loads((DEST/'complete_si_record.json').read_text())['configurations']:
@@ -507,7 +508,7 @@ def main_design(grids=(40, 60, 80)):
     with (DEST/'complete_design.csv').open('w') as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader(); writer.writerows(rows)
-    record = dict(L=ref.L, rc=ref.rc, c_s=c_s, split='C^2 Coulomb split, tolerance 1e-4', N=64, trials=len(samples),
+    record = dict(L=ref.L, rc=ref.rc, c_s=c_s, split='C^2 Coulomb splitting, tolerance 1e-4', N=64, trials=len(samples),
                   grids=list(grids), force='AD: the derivative of the interior polynomial of the SI kernel',
                   kernels_source='si_design_record.json (one kernel per order) and si_design.csv (tuned psi_0)',
                   influence='full-reference pair-optimal AD force, exact SI alias moments; physical aliases |m_a|<=3',
@@ -519,8 +520,8 @@ def main_design(grids=(40, 60, 80)):
 
 
 def coarsest_inputs(tolerance):
-    """The C^2 split of a tolerance, and for each order the kernel of si_coarsest.py with the coarsest grid
-    ratios s = (pi/h)/(c_s/r_c) of that kernel, of B_P, and of the psi_0 kernel tuned on each grid."""
+    """The C^2 splitting of a tolerance, and for each order the kernel of si_coarsest.py with the upsampling factors
+    s = (pi/h)/(c_s/r_c) of the coarsest grids of that kernel, of B_P, and of the psi_0 kernel tuned on each grid."""
     import c2_split_fewest as splits
     record = json.loads((DEST/'si_coarsest_record.json').read_text())
     results = {r['P']: r for r in record['results'] if r['tolerance'] == tolerance and 'failure' not in r}
@@ -529,7 +530,7 @@ def coarsest_inputs(tolerance):
 
 
 def main_coarsest(tolerance=1e-4, orders=(4, 5, 6, 7)):
-    """Complete AD forces with the C^2 split and, for each order, the kernels on the coarsest grids.
+    """Complete AD forces with the C^2 splitting and, for each order, the kernels on the coarsest grids.
 
     For the configurations of complete_si_record.json in the box L = 10 r_c, each order is computed on the
     coarsest even grid on which the kernel of si_coarsest.py meets the tolerance in the limit of large boxes,
@@ -582,7 +583,7 @@ def main_coarsest(tolerance=1e-4, orders=(4, 5, 6, 7)):
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader(); writer.writerows(rows)
     (DEST/(stem+'_record.json')).write_text(json.dumps(dict(
-        L=ref.L, rc=ref.rc, c_s=c_s, tolerance=tolerance, split='C^2 Coulomb split', N=64, trials=len(samples),
+        L=ref.L, rc=ref.rc, c_s=c_s, tolerance=tolerance, split='C^2 Coulomb splitting', N=64, trials=len(samples),
         force='AD', influence='full-reference pair-optimal AD force', retained_modes='|k_a|<n/2',
         reference='Gaussian Ewald alpha=1.3; the configurations of complete_si_record.json',
         grids={str(n): n/unit for n in setups}, tail_rms={str(n): v for n, v in tails.items()},

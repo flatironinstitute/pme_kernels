@@ -1,10 +1,10 @@
 """Join Coulomb cutoff matching and complete-field SI validation.
 
 At fixed c_s, r_c, grids and configurations, impose integral one and
-chi^(l)(1)=0 for l<order on the compact split density, so the compact
+chi^(l)(1)=0 for l<order on the compact splitting density, so the compact
 residual is C^order. Optimize the remaining PSWF coefficients using the
 full natural-influence force quadratic with B_6 held fixed on one grid, or
-on several grids with each quadratic scaled by the psi_0 split's value.
+on several grids with each quadratic scaled by the psi_0 splitting's value.
 Validate stored SI shapes with full-reference optimal influence. NumPy only.
 """
 import csv
@@ -103,7 +103,7 @@ def split_quadratic(n, profiles, max_alias=4, mesh=True, P=6, window=None):
 
 
 def probe_windows(n, objective):
-    """SI kernels whose natural-influence error the split design minimizes on n^3."""
+    """SI kernels whose natural-influence error the splitting design minimizes on n^3."""
     if objective == 'b6':
         return [(6, None)]
     if objective == 'tail':
@@ -124,7 +124,7 @@ def construct_split(grids=(80,), order=1, count=4, max_alias=4, objective='b6'):
     Z = vt[len(E):].T
     profiles = (np.column_stack([point, Z]).T@basis).T
     # The last profile is the psi_0 split. A design with several grids or SI
-    # kernels averages their quadratics, each scaled by the psi_0 split's value.
+    # kernels averages their quadratics, each scaled by the psi_0 splitting's value.
     lead = ref.coeff(ref.c)/(2*ref.coeff(ref.c)[0])
     terms = [(n, w) for n in grids for w in probe_windows(n, objective)]
     H3, H2, quadratics, leading_scores, transform_difference = 0., 0., {}, {}, 0.
@@ -150,7 +150,7 @@ def construct_split(grids=(80,), order=1, count=4, max_alias=4, objective='b6'):
         objective=dict(b6='B6 natural-influence force error',
                        tail='physical force tail beyond the retained modes',
                        c2='mean natural-influence force error of the stored C2 SI kernels at P=4,5,6, '
-                          'each scaled by its psi_0 split value')[objective],
+                          'each scaled by its psi_0 splitting value')[objective],
         order=order, count=count,
         coefficient_convention='L2-orthonormal PSWF basis, even degrees '
             + ','.join(str(2*j) for j in range(count))+', positive values at the origin',
@@ -264,7 +264,7 @@ if __name__ == '__main__':
                         help='B_6 natural-influence force error, the physical tail alone, '
                              'or the mean error of the stored C2 SI kernels at P=4,5,6')
     parser.add_argument('--validate-only', action='store_true',
-                        help='reuse the saved split and previously evaluated grid/window cases')
+                        help='reuse the saved splitting and previously evaluated grid/window cases')
     args = parser.parse_args()
     if args.order > 1:
         STEM = f'coulomb_c{args.order}'

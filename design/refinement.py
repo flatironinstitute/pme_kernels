@@ -4,7 +4,7 @@ Dependencies: Python 3 and NumPy. Run from any directory. The source and
 cell integrals use independent Legendre quadratures. Alias powers are
 integrated as squared cell defects, so there is no alias truncation or
 subtraction of nearly equal powers. The physical reference is the fixed
-spherical band of the c=12.024 compact Coulomb split, not the full field.
+spherical band of the c=12.024 compact Coulomb splitting, not the full field.
 """
 import json
 import csv

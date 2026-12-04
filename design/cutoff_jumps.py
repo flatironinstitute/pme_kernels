@@ -1,9 +1,9 @@
-"""Jumps at the cutoff of the psi_0 splits, for the bandwidths that ESP uses.
+"""Jumps at the cutoff of the psi_0 splittings, for the bandwidths that ESP uses.
 
 For each tolerance eps in the table of recommended parameters of ESP (Liang
 et al., Nature Commun. 17, 6681, 2026) and its splitting bandwidth c, the Coulomb
 pair force jumps at r_c by 2 chi(1) times the bare force, where
-chi = psi_0^c / int psi_0^c, and the local part of the 1/r^6 split with the
+chi = psi_0^c / int psi_0^c, and the local part of the 1/r^6 splitting with the
 profile w = psi_0^c / psi_0^c(0) jumps by R_6(1^-) = w - 5w'/8 + w''/8 at t=1
 times the bare pair energy. NumPy only.
 """
